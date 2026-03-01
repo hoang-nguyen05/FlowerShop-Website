@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}Bảng điều khiển - Cửa Hàng Hoa Tươi{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Bảng điều khiển người dùng</h2>
+
+<div class="row">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <div class="admin-stats-number">{{ orders|length }}</div>
+                <div class="admin-stats-label">Đơn hàng</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <div class="admin-stats-number">0</div>
+                <div class="admin-stats-label">Đánh giá</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <div class="admin-stats-number">0</div>
+                <div class="admin-stats-label">Ưa thích</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body text-center">
+                <div class="admin-stats-number">0</div>
+                <div class="admin-stats-label">Điểm tích lũy</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Đơn hàng gần đây</h5>
+            </div>
+            <div class="card-body">
+                {% if orders %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Ngày đặt</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>#{{ order.id }}</td>
+                            <td>{{ order.order_date.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ "{:,.0f}".format(order.total_amount) }}₫</td>
+                            <td>
+                                {% if order.status == 'pending' %}
+                                    <span class="badge bg-warning text-dark">Chờ xử lý</span>
+                                {% elif order.status == 'confirmed' %}
+                                    <span class="badge bg-primary">Đã xác nhận</span>
+                                {% elif order.status == 'shipped' %}
+                                    <span class="badge bg-info">Đang giao</span>
+                                {% elif order.status == 'delivered' %}
+                                    <span class="badge bg-success">Đã giao</span>
+                                {% elif order.status == 'cancelled' %}
+                                    <span class="badge bg-secondary">Đã hủy</span>
+                                {% endif %}
+                            </td>
+                            <td><a href="{{ url_for('orders.order_detail', id=order.id) }}" class="btn btn-sm btn-outline-success">Xem</a></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p>Bạn chưa có đơn hàng nào.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Tài khoản của bạn</h5>
+            </div>
+            <div class="card-body">
+                <div class="text-center mb-3">
+                    <i class="fas fa-user-circle fa-5x text-success"></i>
+                </div>
+                <h5 class="text-center">{{ current_user.first_name }} {{ current_user.last_name }}</h5>
+                <p class="text-center text-muted">{{ current_user.email }}</p>
+                <hr>
+                <a href="{{ url_for('auth.profile') }}" class="btn btn-success w-100 mb-2">Xem hồ sơ</a>
+                <a href="{{ url_for('auth.edit_profile') }}" class="btn btn-outline-success w-100">Chỉnh sửa hồ sơ</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

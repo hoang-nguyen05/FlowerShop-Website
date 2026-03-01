@@ -1,0 +1,219 @@
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask_login import login_required, current_user
+from .models import User, Product, Order, Category, Review
+from . import db
+from datetime import datetime, timedelta
+import json
+
+bp = Blueprint('admin', __name__)
+
+@bp.route('/admin/')
+@login_required
+def index():
+    if not current_user.is_admin:
+        flash('Bạn không có quyền truy cập vào khu vực quản trị!', 'error')
+        return redirect(url_for('main.index'))
+    
+    # Get statistics
+    total_users = User.query.count()
+    total_products = Product.query.count()
+    total_orders = Order.query.count()
+    total_categories = Category.query.count()
+    
+    # Get recent orders
+    recent_orders = Order.query.order_by(Order.order_date.desc()).limit(5).all()
+    
+    # Get recent users
+    recent_users = User.query.order_by(User.date_registered.desc()).limit(5).all()
+    
+    # Get pending reviews
+    pending_reviews = Review.query.filter_by(is_approved=False).count()
+    
+    return render_template('admin/index.html',
+                         total_users=total_users,
+                         total_products=total_products,
+                         total_orders=total_orders,
+                         total_categories=total_categories,
+                         recent_orders=recent_orders,
+                         recent_users=recent_users,
+                         pending_reviews=pending_reviews)
+
+@bp.route('/admin/users')
+@login_required
+def users():
+    if not current_user.is_admin:
+        flash('Bạn không có quyền truy cập vào khu vực quản trị!', 'error')
+        return redirect(url_for('main.index'))
+    
+    page = request.args.get('page', 1, type=int)
+    users = User.query.paginate(page=page, per_page=10, error_out=False)
+    
+    return render_template('admin/users.html', users=users)
+
+@bp.route('/admin/user/<int:user_id>/toggle-admin', methods=['POST'])
+@login_required
+def toggle_admin(user_id):
+    if not current_user.is_admin:
+        flash('Bạn không có quyền thực hiện hành động này!', 'error')
+        return redirect(url_for('main.index'))
+    
+    user = User.query.get_or_404(user_id)
+    
+    if user.id == current_user.id:
+        flash('Bạn không thể thay đổi quyền của chính mình!', 'error')
+        return redirect(url_for('admin.users'))
+    
+    user.is_admin = not user.is_admin
+    db.session.commit()
+    
+    status = "quản trị viên" if user.is_admin else "người dùng thường"
+    flash(f'Người dùng đã được chuyển thành {status}!', 'success')
+    return redirect(url_for('admin.users'))
+
+@bp.route('/admin/user/<int:user_id>/toggle-active', methods=['POST'])
+@login_required
+def toggle_user_active(user_id):
+    if not current_user.is_admin:
+        flash('Bạn không có quyền thực hiện hành động này!', 'error')
+        return redirect(url_for('main.index'))
+    
+    user = User.query.get_or_404(user_id)
+    
+    if user.id == current_user.id:
+        flash('Bạn không thể vô hiệu hóa tài khoản của chính mình!', 'error')
+        return redirect(url_for('admin.users'))
+    
+    user.is_active = not user.is_active
+    db.session.commit()
+    
+    status = "kích hoạt" if user.is_active else "vô hiệu hóa"
+    flash(f'Tài khoản người dùng đã được {status}!', 'success')
+    return redirect(url_for('admin.users'))
+
+@bp.route('/admin/orders')
+@login_required
+def orders():
+    if not current_user.is_admin:
+        flash('Bạn không có quyền truy cập vào khu vực quản trị!', 'error')
+        return redirect(url_for('main.index'))
+    
+    page = request.args.get('page', 1, type=int)
+    orders = Order.query.order_by(Order.order_date.desc()).paginate(page=page, per_page=10, error_out=False)
+    
+    return render_template('admin/orders.html', orders=orders)
+
+@bp.route('/admin/products')
+@login_required
+def products():
+    if not current_user.is_admin:
+        flash('Bạn không có quyền truy cập vào khu vực quản trị!', 'error')
+        return redirect(url_for('main.index'))
+    
+    page = request.args.get('page', 1, type=int)
+    products = Product.query.paginate(page=page, per_page=10, error_out=False)
+    
+    return render_template('admin/products.html', products=products)
+
+@bp.route('/admin/categories')
+@login_required
+def categories():
+    if not current_user.is_admin:
+        flash('Bạn không có quyền truy cập vào khu vực quản trị!', 'error')
+        return redirect(url_for('main.index'))
+    
+    categories = Category.query.all()
+    
+    return render_template('admin/categories.html', categories=categories)
+
+@bp.route('/admin/reviews')
+@login_required
+def reviews():
+    if not current_user.is_admin:
+        flash('Bạn không có quyền truy cập vào khu vực quản trị!', 'error')
+        return redirect(url_for('main.index'))
+    
+    page = request.args.get('page', 1, type=int)
+    reviews = Review.query.join(Product).join(User).order_by(Review.created_at.desc()).paginate(page=page, per_page=10, error_out=False)
+    
+    return render_template('admin/reviews.html', reviews=reviews)
+
+@bp.route('/admin/review/<int:review_id>/approve', methods=['POST'])
+@login_required
+def approve_review(review_id):
+    if not current_user.is_admin:
+        flash('Bạn không có quyền thực hiện hành động này!', 'error')
+        return redirect(url_for('admin.reviews'))
+    
+    review = Review.query.get_or_404(review_id)
+    review.is_approved = True
+    db.session.commit()
+    
+    flash('Đánh giá đã được duyệt!', 'success')
+    return redirect(url_for('admin.reviews'))
+
+@bp.route('/admin/review/<int:review_id>/reject', methods=['POST'])
+@login_required
+def reject_review(review_id):
+    if not current_user.is_admin:
+        flash('Bạn không có quyền thực hiện hành động này!', 'error')
+        return redirect(url_for('admin.reviews'))
+    
+    review = Review.query.get_or_404(review_id)
+    db.session.delete(review)
+    db.session.commit()
+    
+    flash('Đánh giá đã bị từ chối và xóa!', 'success')
+    return redirect(url_for('admin.reviews'))
+
+@bp.route('/admin/reports')
+@login_required
+def reports():
+    if not current_user.is_admin:
+        flash('Bạn không có quyền truy cập vào khu vực quản trị!', 'error')
+        return redirect(url_for('main.index'))
+    
+    # Sales data for chart
+    # Get sales data for the last 30 days
+    thirty_days_ago = datetime.utcnow() - timedelta(days=30)
+    daily_sales = db.session.query(
+        db.func.date(Order.order_date).label('date'),
+        db.func.sum(Order.total_amount).label('total_sales'),
+        db.func.count(Order.id).label('order_count')
+    ).filter(
+        Order.order_date >= thirty_days_ago,
+        Order.status.in_(['confirmed', 'shipped', 'delivered'])
+    ).group_by(db.func.date(Order.order_date)).order_by(db.func.date(Order.order_date)).all()
+    
+    # Prepare data for chart
+    dates = [str(sale.date) for sale in daily_sales]
+    sales_amounts = [float(sale.total_sales) for sale in daily_sales]
+    order_counts = [sale.order_count for sale in daily_sales]
+    
+    # Top selling products
+    top_products = db.session.query(
+        Product.name,
+        db.func.sum(OrderItem.quantity).label('total_sold')
+    ).join(OrderItem).join(Order).filter(
+        Order.status.in_(['confirmed', 'shipped', 'delivered'])
+    ).group_by(Product.id).order_by(db.func.sum(OrderItem.quantity).desc()).limit(10).all()
+    
+    product_names = [product.name for product in top_products]
+    product_quantities = [product.total_sold for product in top_products]
+    
+    # Order status distribution
+    status_counts = db.session.query(
+        Order.status,
+        db.func.count(Order.id).label('count')
+    ).group_by(Order.status).all()
+    
+    status_labels = [status.status for status in status_counts]
+    status_values = [status.count for status in status_counts]
+    
+    return render_template('admin/reports.html',
+                         dates=json.dumps(dates),
+                         sales_amounts=json.dumps(sales_amounts),
+                         order_counts=json.dumps(order_counts),
+                         product_names=json.dumps(product_names),
+                         product_quantities=json.dumps(product_quantities),
+                         status_labels=json.dumps(status_labels),
+                         status_values=json.dumps(status_values))

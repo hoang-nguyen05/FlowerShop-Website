@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Danh mục sản phẩm - Cửa Hàng Hoa Tươi{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Danh mục sản phẩm</h2>
+
+<div class="row">
+    {% for category in categories %}
+    <div class="col-md-3 col-sm-6 mb-4">
+        <div class="card h-100 category-card">
+            {% if category.image_url %}
+                <img src="{{ url_for('static', filename=category.image_url) }}" class="card-img-top" alt="{{ category.name }}" style="height: 200px; object-fit: cover;">
+            {% else %}
+                <img src="https://via.placeholder.com/300x200/4CAF50/white?text={{ category.name[:2].upper() }}" class="card-img-top" alt="{{ category.name }}" style="height: 200px; object-fit: cover;">
+            {% endif %}
+            <div class="card-body d-flex flex-column">
+                <h5 class="card-title">{{ category.name }}</h5>
+                <p class="card-text">{{ category.description[:80] }}{% if category.description|length > 80 %}...{% endif %}</p>
+                <div class="mt-auto">
+                    <a href="{{ url_for('products.category_detail', id=category.id) }}" class="btn btn-pink w-100">Xem sản phẩm</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <p class="text-center">Không có danh mục nào.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+HOW TO RUN THE FLOWER SHOP WEBSITE
+==============================
+
+1. Open Command Prompt or PowerShell
+
+2. Navigate to the project directory:
+   cd c:\code\FlowerShopWebsite
+
+3. Make sure you have Python installed
+
+4. Install required packages:
+   python -m pip install -r requirements.txt
+
+5. Initialize the database (if not already done):
+   python init_db.py
+
+6. Run the application:
+   python run.py
+
+7. Open your web browser and go to:
+   http://localhost:5000
+
+8. To stop the application, press Ctrl+C in the terminal
+
+ADMIN CREDENTIALS:
+- Username: admin
+- Password: admin123

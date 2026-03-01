@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+
+{% block title %}Chi tiết đơn hàng #{{ order.id }} - Cửa Hàng Hoa Tươi{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Chi tiết đơn hàng #{{ order.id }}</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Thông tin đơn hàng</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Mã đơn hàng:</strong> #{{ order.id }}</p>
+                        <p><strong>Ngày đặt:</strong> {{ order.order_date.strftime('%d/%m/%Y %H:%M') }}</p>
+                        <p><strong>Trạng thái:</strong> 
+                            {% if order.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">Chờ xử lý</span>
+                            {% elif order.status == 'confirmed' %}
+                                <span class="badge bg-primary">Đã xác nhận</span>
+                            {% elif order.status == 'shipped' %}
+                                <span class="badge bg-info">Đang giao</span>
+                            {% elif order.status == 'delivered' %}
+                                <span class="badge bg-success">Đã giao</span>
+                            {% elif order.status == 'cancelled' %}
+                                <span class="badge bg-secondary">Đã hủy</span>
+                            {% endif %}
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Khách hàng:</strong> {{ order.customer.username }}</p>
+                        <p><strong>Email:</strong> {{ order.customer.email }}</p>
+                        <p><strong>Điện thoại:</strong> {{ order.customer.phone if order.customer.phone else 'N/A' }}</p>
+                    </div>
+                </div>
+                
+                {% if order.notes %}
+                    <div class="alert alert-info">
+                        <strong>Ghi chú:</strong> {{ order.notes }}
+                    </div>
+                {% endif %}
+                
+                {% if current_user.is_admin %}
+                <form method="POST" action="{{ url_for('orders.update_order_status', id=order.id) }}" class="d-inline">
+                    <div class="row align-items-center">
+                        <div class="col-md-4">
+                            <select name="status" class="form-select">
+                                <option value="pending" {% if order.status == 'pending' %}selected{% endif %}>Chờ xử lý</option>
+                                <option value="confirmed" {% if order.status == 'confirmed' %}selected{% endif %}>Đã xác nhận</option>
+                                <option value="shipped" {% if order.status == 'shipped' %}selected{% endif %}>Đang giao</option>
+                                <option value="delivered" {% if order.status == 'delivered' %}selected{% endif %}>Đã giao</option>
+                                <option value="cancelled" {% if order.status == 'cancelled' %}selected{% endif %}>Đã hủy</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-success">Cập nhật trạng thái</button>
+                        </div>
+                    </div>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-header">
+                <h5>Sản phẩm trong đơn hàng</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Sản phẩm</th>
+                            <th>Đơn giá</th>
+                            <th>Số lượng</th>
+                            <th>Thành tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in order.items %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    {% if item.product.image_url %}
+                                        <img src="{{ url_for('static', filename=item.product.image_url) }}" class="me-3" alt="{{ item.product.name }}" width="60" height="60" style="object-fit: cover;">
+                                    {% else %}
+                                        <img src="https://via.placeholder.com/60x60/E8F5E8/4CAF50" class="me-3" alt="{{ item.product.name }}" width="60" height="60" style="object-fit: cover;">
+                                    {% endif %}
+                                    <div>
+                                        <h6 class="mb-0">{{ item.product.name }}</h6>
+                                        <small class="text-muted">{{ item.product.category_obj.name }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ "{:,.0f}".format(item.price) }}₫</td>
+                            <td>{{ item.quantity }}</td>
+                            <td class="fw-bold text-success">{{ "{:,.0f}".format(item.price * item.quantity) }}₫</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Thông tin giao hàng</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Địa chỉ giao hàng:</strong></p>
+                <p>{{ order.shipping_address }}</p>
+                
+                <hr>
+                
+                <table class="table">
+                    <tr>
+                        <td>Tạm tính:</td>
+                        <td class="text-end">{{ "{:,.0f}".format(order.total_amount) }}₫</td>
+                    </tr>
+                    <tr>
+                        <td>Phí vận chuyển:</td>
+                        <td class="text-end text-success">Miễn phí</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tổng cộng:</strong></td>
+                        <td class="text-end fw-bold text-success"><strong>{{ "{:,.0f}".format(order.total_amount) }}₫</strong></td>
+                    </tr>
+                </table>
+                
+                {% if not current_user.is_admin and order.status == 'pending' %}
+                <form method="POST" action="{{ url_for('orders.cancel_order', id=order.id) }}" onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?');">
+                    <button type="submit" class="btn btn-danger w-100">Hủy đơn hàng</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

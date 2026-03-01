@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}Đơn hàng - Cửa Hàng Hoa Tươi{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">
+    {% if current_user.is_admin %}Tất cả đơn hàng{% else %}Đơn hàng của bạn{% endif %}
+</h2>
+
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Mã đơn</th>
+                <th>Ngày đặt</th>
+                <th>Khách hàng</th>
+                <th>Tổng tiền</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for order in orders.items %}
+            <tr>
+                <td>#{{ order.id }}</td>
+                <td>{{ order.order_date.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>
+                    {% if current_user.is_admin %}
+                        {{ order.customer.username }}<br>
+                        <small class="text-muted">{{ order.customer.email }}</small>
+                    {% else %}
+                        Bạn
+                    {% endif %}
+                </td>
+                <td>{{ "{:,.0f}".format(order.total_amount) }}₫</td>
+                <td>
+                    {% if order.status == 'pending' %}
+                        <span class="badge bg-warning text-dark">Chờ xử lý</span>
+                    {% elif order.status == 'confirmed' %}
+                        <span class="badge bg-primary">Đã xác nhận</span>
+                    {% elif order.status == 'shipped' %}
+                        <span class="badge bg-info">Đang giao</span>
+                    {% elif order.status == 'delivered' %}
+                        <span class="badge bg-success">Đã giao</span>
+                    {% elif order.status == 'cancelled' %}
+                        <span class="badge bg-secondary">Đã hủy</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('orders.order_detail', id=order.id) }}" class="btn btn-sm btn-outline-success">Xem</a>
+                    {% if not current_user.is_admin and order.status == 'pending' %}
+                        <form method="POST" action="{{ url_for('orders.cancel_order', id=order.id) }}" class="d-inline" onsubmit="return confirm('Bạn có chắc muốn hủy đơn hàng này?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Hủy</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" class="text-center">Không có đơn hàng nào.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if orders.pages > 1 %}
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if orders.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('orders.list_orders', page=orders.prev_num) }}">Trước</a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Trước</span>
+            </li>
+        {% endif %}
+        
+        {% for page_num in orders.iter_pages() %}
+            {% if page_num %}
+                {% if page_num != orders.page %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('orders.list_orders', page=page_num) }}">{{ page_num }}</a>
+                    </li>
+                {% else %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                {% endif %}
+            {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">…</span>
+                </li>
+            {% endif %}
+        {% endfor %}
+        
+        {% if orders.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('orders.list_orders', page=orders.next_num) }}">Sau</a>
+            </li>
+        {% else %}
+            <li class="page-item disabled">
+                <span class="page-link">Sau</span>
+            </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+
+{% block title %}Giới thiệu - Cửa Hàng Hoa Tươi{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <h1 class="text-center mb-4">Về chúng tôi</h1>
+        
+        <div class="card p-4">
+            <h2>Chào mừng đến với Cửa Hàng Hoa Tươi</h2>
+            <p class="lead">Chúng tôi là đơn vị chuyên cung cấp các loại hoa tươi, hoa nhập khẩu chất lượng cao phục vụ cho các dịp đặc biệt như sinh nhật, ngày lễ, khai trương, cưới hỏi, tang lễ...</p>
+            
+            <h3 class="mt-4">Lịch sử hình thành</h3>
+            <p>Cửa hàng được thành lập từ năm 2010 với mong muốn mang đến những bó hoa tươi đẹp nhất cho khách hàng. Trải qua hơn 10 năm phát triển, chúng tôi đã phục vụ hàng ngàn khách hàng trên toàn quốc với chất lượng và dịch vụ tốt nhất.</p>
+            
+            <h3 class="mt-4">Tầm nhìn & Sứ mệnh</h3>
+            <p><strong>Tầm nhìn:</strong> Trở thành thương hiệu hoa tươi hàng đầu Việt Nam, được khách hàng yêu thích và tin tưởng lựa chọn.</p>
+            <p><strong>Sứ mệnh:</strong> Mang đến niềm vui, hạnh phúc và những khoảnh khắc đáng nhớ cho khách hàng thông qua những bó hoa tươi thắm, ý nghĩa.</p>
+            
+            <h3 class="mt-4">Giá trị cốt lõi</h3>
+            <div class="row mt-3">
+                <div class="col-md-4 text-center">
+                    <div class="p-3">
+                        <i class="fas fa-leaf fa-3x text-success mb-3"></i>
+                        <h5>Hoa tươi 100%</h5>
+                        <p>Cam kết hoa luôn tươi mới mỗi ngày</p>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="p-3">
+                        <i class="fas fa-gem fa-3x text-success mb-3"></i>
+                        <h5>Chất lượng</h5>
+                        <p>Hoa nhập khẩu chất lượng cao</p>
+                    </div>
+                </div>
+                <div class="col-md-4 text-center">
+                    <div class="p-3">
+                        <i class="fas fa-truck fa-3x text-success mb-3"></i>
+                        <h5>Giao hàng nhanh</h5>
+                        <p>Giao hoa tận nơi trong 2 giờ</p>
+                    </div>
+                </div>
+            </div>
+            
+            <h3 class="mt-4">Đội ngũ của chúng tôi</h3>
+            <p>Chúng tôi có đội ngũ cắm hoa chuyên nghiệp với nhiều năm kinh nghiệm, luôn cập nhật các xu hướng cắm hoa mới nhất để tạo ra những bó hoa độc đáo, ý nghĩa cho từng dịp đặc biệt.</p>
+            
+            <div class="text-center mt-4">
+                <a href="{{ url_for('products.list_products') }}" class="btn btn-success btn-lg">Khám phá sản phẩm</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

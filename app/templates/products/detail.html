@@ -1,0 +1,243 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Cửa Hàng Hoa Tươi{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-6">
+        {% if product.image_url %}
+            <img src="{{ url_for('static', filename=product.image_url) }}" class="img-fluid rounded" alt="{{ product.name }}">
+        {% else %}
+            <img src="https://via.placeholder.com/600x400/E8F5E8/4CAF50?text={{ product.name[:20] }}" class="img-fluid rounded" alt="{{ product.name }}">
+        {% endif %}
+    </div>
+    <div class="col-md-6">
+        <h1>{{ product.name }}</h1>
+        <div class="mb-3">
+            {% if product.discount_percent > 0 %}
+                <h3 class="text-danger fw-bold">{{ "{:,}".format((product.discounted_price) | int) }}₫</h3>
+                <p class="text-muted"><s>{{ "{:,}".format((product.price) | int) }}₫</s> <span class="badge bg-danger">-{{ product.discount_percent }}%</span></p>
+            {% else %}
+                <h3 style="color: #E74C9C;">{{ "{:,}".format((product.price) | int) }}₫</h3>
+            {% endif %}
+        </div>
+        
+        <div class="mb-3">
+            <p><strong>Danh mục:</strong> <a href="{{ url_for('products.category_detail', id=product.category_id) }}">{{ product.category_obj.name }}</a></p>
+            <p><strong>Tình trạng:</strong> 
+                {% if product.stock_quantity > 0 %}
+                    <span class="text-success">Còn hàng ({{ product.stock_quantity }} sản phẩm)</span>
+                {% else %}
+                    <span class="text-danger">Hết hàng</span>
+                {% endif %}
+            </p>
+        </div>
+        
+        <div class="mb-4">
+            <h5>Mô tả sản phẩm</h5>
+            <p>{{ product.description }}</p>
+        </div>
+        
+        {% if product.stock_quantity > 0 %}
+        <div class="mb-3">
+            <label for="quantity" class="form-label">Số lượng:</label>
+            <input type="number" class="form-control" id="quantity" name="quantity" value="1" min="1" max="{{ product.stock_quantity }}">
+        </div>
+        <div class="row g-2">
+            <div class="col">
+                <form method="POST" action="{{ url_for('orders.add_to_cart', product_id=product.id) }}" class="d-grid">
+                    <button type="submit" class="btn" style="border: 1px solid #E74C9C; color: #E74C9C;">
+                        <i class="fas fa-shopping-cart"></i> Thêm vào giỏ
+                    </button>
+                </form>
+            </div>
+            <div class="col">
+                <form method="POST" action="{{ url_for('orders.buy_now', product_id=product.id) }}" class="d-grid">
+                    <button type="submit" class="btn" style="background-color: #E74C9C; color: white; border: none;">
+                        <i class="fas fa-bolt"></i> Mua ngay
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% else %}
+            <button class="btn btn-secondary btn-lg w-100" disabled>Hết hàng</button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row mt-5">
+    <div class="col-md-8">
+        <!-- Reviews Section -->
+        <h4>Đánh giá sản phẩm</h4>
+        <div class="mb-4">
+            <div class="d-flex align-items-center mb-3">
+                <h5 class="me-3 mb-0">{{ "%.1f"|format(avg_rating) }} điểm</h5>
+                <div class="d-flex">
+                    {% for i in range(1, 6) %}
+                        {% if i <= avg_rating %}
+                            <i class="fas fa-star text-warning"></i>
+                        {% elif i - 0.5 <= avg_rating %}
+                            <i class="fas fa-star-half-alt text-warning"></i>
+                        {% else %}
+                            <i class="far fa-star text-warning"></i>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+                <span class="ms-2">({{ reviews|length }} đánh giá)</span>
+            </div>
+        </div>
+        
+        {% if current_user.is_authenticated %}
+        <div class="card mb-4">
+            <div class="card-body">
+                <h5>Viết đánh giá của bạn</h5>
+                <form id="reviewForm">
+                    <div class="mb-3">
+                        <label class="form-label">Đánh giá sao:</label>
+                        <div class="star-rating">
+                            <input type="radio" id="star5" name="rating" value="5" />
+                            <label for="star5" title="Rất tốt"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star4" name="rating" value="4" />
+                            <label for="star4" title="Tốt"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star3" name="rating" value="3" />
+                            <label for="star3" title="Bình thường"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star2" name="rating" value="2" />
+                            <label for="star2" title="Không hay"><i class="fas fa-star"></i></label>
+                            <input type="radio" id="star1" name="rating" value="1" />
+                            <label for="star1" title="Tệ"><i class="fas fa-star"></i></label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <textarea class="form-control" id="comment" name="comment" rows="3" placeholder="Chia sẻ cảm nghĩ của bạn về sản phẩm..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-pink">Gửi đánh giá</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        
+        <div class="reviews-list">
+            {% for review in reviews %}
+            <div class="card mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between">
+                        <h6 class="card-subtitle mb-2 text-muted">{{ review.author.username }}</h6>
+                        <div>
+                            {% for i in range(review.rating) %}
+                                <i class="fas fa-star text-warning"></i>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <p class="card-text">{{ review.comment }}</p>
+                    <small class="text-muted">{{ review.created_at.strftime('%d/%m/%Y %H:%M') }}</small>
+                </div>
+            </div>
+            {% else %}
+            <p>Chưa có đánh giá nào cho sản phẩm này.</p>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <!-- Related Products -->
+        {% if related_products %}
+        <div class="card">
+            <div class="card-header">
+                <h5>Sản phẩm liên quan</h5>
+            </div>
+            <div class="card-body">
+                {% for related_product in related_products %}
+                <div class="d-flex mb-3">
+                    {% if related_product.image_url %}
+                        <img src="{{ url_for('static', filename=related_product.image_url) }}" class="me-3" alt="{{ related_product.name }}" width="60" height="60" style="object-fit: cover;">
+                    {% else %}
+                        <img src="https://via.placeholder.com/60x60/E8F5E8/4CAF50" class="me-3" alt="{{ related_product.name }}" width="60" height="60" style="object-fit: cover;">
+                    {% endif %}
+                    <div>
+                        <a href="{{ url_for('products.detail', id=related_product.id) }}" class="text-decoration-none">
+                            <h6 class="mb-0">{{ related_product.name }}</h6>
+                        </a>
+                        {% if related_product.discount_percent > 0 %}
+                            <div class="text-danger fw-bold">{{ "{:,}".format((related_product.discounted_price) | int) }}₫</div>
+                        {% else %}
+                            <div style="color: #E74C9C;">{{ "{:,}".format((related_product.price) | int) }}₫</div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+$(document).ready(function() {
+    // Handle review submission
+    $('#reviewForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        const rating = $('input[name="rating"]:checked').val();
+        const comment = $('#comment').val();
+        
+        if (!rating) {
+            alert('Vui lòng chọn số sao đánh giá!');
+            return;
+        }
+        
+        if (comment.length < 5) {
+            alert('Bình luận phải có ít nhất 5 ký tự!');
+            return;
+        }
+        
+        $.ajax({
+            url: '/api/product/{{ product.id }}/reviews',
+            type: 'POST',
+            data: {
+                rating: rating,
+                comment: comment
+            },
+            success: function(response) {
+                if (response.success) {
+                    alert(response.message);
+                    $('#reviewForm')[0].reset();
+                    // Reload the page to show the new review
+                    location.reload();
+                } else {
+                    alert(response.message);
+                }
+            },
+            error: function(xhr, status, error) {
+                alert('Có lỗi xảy ra khi gửi đánh giá!');
+            }
+        });
+    });
+});
+</script>
+<style>
+.star-rating {
+    display: inline-block;
+    border: 0;
+}
+.star-rating input[type="radio"] {
+    display: none;
+}
+.star-rating label {
+    color: #ddd;
+    float: right;
+    cursor: pointer;
+}
+.star-rating label:before {
+    font-family: FontAwesome;
+    content: "\f005";
+    letter-spacing: 3px;
+}
+.star-rating input[type="radio"]:checked ~ label,
+.star-rating input[type="radio"]:not(:checked) ~ label:hover,
+.star-rating input[type="radio"]:not(:checked) ~ label:hover ~ label {
+    color: #FFD700;
+}
+</style>
+{% endblock %}

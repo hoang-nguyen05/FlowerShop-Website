@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Thanh toán - Cửa Hàng Hoa Tươi{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Thanh toán đơn hàng</h2>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5>Thông tin giao hàng</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label for="shipping_address" class="form-label">Địa chỉ giao hàng *</label>
+                        <textarea class="form-control" id="shipping_address" name="shipping_address" rows="3" required>{{ current_user.address if current_user.address else '' }}</textarea>
+                        <div class="form-text">Vui lòng nhập địa chỉ nhận hàng chính xác</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="notes" class="form-label">Ghi chú (không bắt buộc)</label>
+                        <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Ghi chú thêm cho đơn hàng..."></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-pink btn-lg w-100">Xác nhận đặt hàng</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5>Đơn hàng của bạn</h5>
+            </div>
+            <div class="card-body">
+                <table class="table">
+                    {% for item in cart_items %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                {% if item.product.image_url %}
+                                    <img src="{{ url_for('static', filename=item.product.image_url) }}" class="me-2" alt="{{ item.product.name }}" width="40" height="40" style="object-fit: cover;">
+                                {% else %}
+                                    <img src="https://via.placeholder.com/40x40/E8F5E8/4CAF50" class="me-2" alt="{{ item.product.name }}" width="40" height="40" style="object-fit: cover;">
+                                {% endif %}
+                                <div>
+                                    <div>{{ item.product.name }}</div>
+                                    <small class="text-muted">x{{ item.quantity }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="text-end" style="color: #E74C9C;">{{ "{:,}".format(item.item_total | int) }}₫</td>
+                    </tr>
+                    {% endfor %}
+                </table>
+                <hr>
+                <table class="table">
+                    <tr>
+                        <td>Tạm tính:</td>
+                        <td class="text-end">{{ "{:,}".format(total | int) }}₫</td>
+                    </tr>
+                    <tr>
+                        <td>Phí vận chuyển:</td>
+                        <td class="text-end" style="color: #E74C9C;">Miễn phí</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Tổng cộng:</strong></td>
+                        <td class="text-end fw-bold" style="color: #E74C9C;"><strong>{{ "{:,}".format(total | int) }}₫</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

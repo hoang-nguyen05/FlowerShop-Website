@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Tạo sản phẩm mới - Cửa Hàng Hoa Tươi{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Tạo sản phẩm mới</h2>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<form method="POST" enctype="multipart/form-data" class="row g-3">
+    <div class="col-md-6">
+        <label for="name" class="form-label">Tên sản phẩm *</label>
+        <input type="text" class="form-control" id="name" name="name" required>
+    </div>
+    <div class="col-md-6">
+        <label for="price" class="form-label">Giá (VNĐ) *</label>
+        <input type="number" class="form-control" id="price" name="price" min="0" step="1000" required>
+    </div>
+    <div class="col-md-6">
+        <label for="stock_quantity" class="form-label">Số lượng tồn kho *</label>
+        <input type="number" class="form-control" id="stock_quantity" name="stock_quantity" min="0" required>
+    </div>
+    <div class="col-md-6">
+        <label for="discount_percent" class="form-label">Giảm giá (%)</label>
+        <input type="number" class="form-control" id="discount_percent" name="discount_percent" min="0" max="100" value="0">
+    </div>
+    <div class="col-md-6">
+        <label for="category_id" class="form-label">Danh mục *</label>
+        <select class="form-select" id="category_id" name="category_id" required>
+            <option value="">Chọn danh mục</option>
+            {% for category in categories %}
+                <option value="{{ category.id }}">{{ category.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-12">
+        <label for="image" class="form-label">Hình ảnh sản phẩm</label>
+        <input type="file" class="form-control" id="image" name="image" accept="image/*">
+        <div class="form-text">Chấp nhận các định dạng: JPG, PNG, GIF</div>
+    </div>
+    <div class="col-12">
+        <label for="description" class="form-label">Mô tả sản phẩm</label>
+        <textarea class="form-control" id="description" name="description" rows="4"></textarea>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-success">Tạo sản phẩm</button>
+        <a href="{{ url_for('admin.products') }}" class="btn btn-secondary">Hủy</a>
+    </div>
+</form>
+{% endblock %}

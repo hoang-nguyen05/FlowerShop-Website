@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Quản trị - Cửa Hàng Hoa Tươi{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Bảng điều khiển quản trị</h2>
+
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <div class="admin-stats-number">{{ total_users }}</div>
+                <div class="admin-stats-label">Người dùng</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card" style="background-color: #E74C9C; color: white;">
+            <div class="card-body text-center">
+                <div class="admin-stats-number">{{ total_products }}</div>
+                <div class="admin-stats-label">Sản phẩm</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <div class="admin-stats-number">{{ total_orders }}</div>
+                <div class="admin-stats-label">Đơn hàng</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3 mb-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body text-center">
+                <div class="admin-stats-number">{{ pending_reviews }}</div>
+                <div class="admin-stats-label">Đánh giá chờ duyệt</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Đơn hàng gần đây</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_orders %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Trạng thái</th>
+                            <th>Tổng tiền</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td><a href="{{ url_for('orders.order_detail', id=order.id) }}">#{{ order.id }}</a></td>
+                            <td>{{ order.customer.username }}</td>
+                            <td>
+                                {% if order.status == 'pending' %}
+                                    <span class="badge bg-warning text-dark">Chờ xử lý</span>
+                                {% elif order.status == 'confirmed' %}
+                                    <span class="badge bg-primary">Đã xác nhận</span>
+                                {% elif order.status == 'shipped' %}
+                                    <span class="badge bg-info">Đang giao</span>
+                                {% elif order.status == 'delivered' %}
+                                    <span class="badge" style="background-color: #E74C9C;">Đã giao</span>
+                                {% elif order.status == 'cancelled' %}
+                                    <span class="badge bg-secondary">Đã hủy</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ "{:,.0f}".format(order.total_amount) }}₫</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p>Không có đơn hàng nào.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5>Người dùng gần đây</h5>
+            </div>
+            <div class="card-body">
+                {% if recent_users %}
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Tên</th>
+                            <th>Email</th>
+                            <th>Vai trò</th>
+                            <th>Ngày đăng ký</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in recent_users %}
+                        <tr>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.email }}</td>
+                            <td>
+                                {% if user.is_admin %}
+                                    <span class="badge bg-warning text-dark">Admin</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">User</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.date_registered.strftime('%d/%m/%Y') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p>Không có người dùng nào.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Quản lý nhanh</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('admin.users') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-users"></i><br>
+                            Quản lý người dùng
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('admin.products') }}" class="btn w-100" style="border: 1px solid #E74C9C; color: #E74C9C;">
+                            <i class="fas fa-box"></i><br>
+                            Quản lý sản phẩm
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('admin.orders') }}" class="btn btn-outline-info w-100">
+                            <i class="fas fa-shopping-cart"></i><br>
+                            Quản lý đơn hàng
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{{ url_for('admin.reports') }}" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-chart-bar"></i><br>
+                            Báo cáo thống kê
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

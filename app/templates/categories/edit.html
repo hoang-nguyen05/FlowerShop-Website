@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Sửa danh mục - Cửa Hàng Hoa Tươi{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">Sửa danh mục: {{ category.name }}</h2>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category_msg, message in messages %}
+            <div class="alert alert-{{ 'danger' if category_msg == 'error' else 'success' }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<form method="POST" enctype="multipart/form-data" class="row g-3">
+    <div class="col-md-6">
+        <label for="name" class="form-label">Tên danh mục *</label>
+        <input type="text" class="form-control" id="name" name="name" value="{{ category.name }}" required>
+    </div>
+    <div class="col-12">
+        <label for="image" class="form-label">Hình ảnh danh mục</label>
+        <input type="file" class="form-control" id="image" name="image" accept="image/*">
+        <div class="form-text">Chấp nhận các định dạng: JPG, PNG, GIF</div>
+        
+        {% if category.image_url %}
+        <div class="mt-2">
+            <label class="form-label">Hình ảnh hiện tại:</label><br>
+            <img src="{{ url_for('static', filename=category.image_url) }}" 
+                 alt="{{ category.name }}" 
+                 width="120" height="120" 
+                 style="object-fit: cover;" 
+                 class="rounded">
+        </div>
+        {% endif %}
+    </div>
+    <div class="col-12">
+        <label for="description" class="form-label">Mô tả danh mục</label>
+        <textarea class="form-control" id="description" name="description" rows="4">{{ category.description }}</textarea>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-success">Cập nhật danh mục</button>
+        <a href="{{ url_for('admin.categories') }}" class="btn btn-secondary">Hủy</a>
+        <a href="{{ url_for('products.category_detail', id=category.id) }}" class="btn btn-outline-primary">Xem danh mục</a>
+    </div>
+</form>
+{% endblock %}

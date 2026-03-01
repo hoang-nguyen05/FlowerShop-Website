@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+
+{% block title %}Hồ sơ - Cửa Hàng Hoa Tươi{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8 mx-auto">
+        <h2 class="mb-4">Hồ sơ của bạn</h2>
+        
+        <div class="card">
+            <div class="card-header">
+                <h4>Thông tin cá nhân</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center">
+                        <i class="fas fa-user-circle fa-5x" style="color: #E74C9C;"></i>
+                        <p class="mt-2"><strong>{{ user.username }}</strong></p>
+                        {% if user.is_admin %}
+                            <span class="badge bg-warning text-dark">Quản trị viên</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Người dùng</span>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-8">
+                        <table class="table table-borderless">
+                            <tr>
+                                <td><strong>Họ tên:</strong></td>
+                                <td>{{ user.first_name }} {{ user.last_name }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Email:</strong></td>
+                                <td>{{ user.email }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Điện thoại:</strong></td>
+                                <td>{{ user.phone if user.phone else 'Chưa cập nhật' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Địa chỉ:</strong></td>
+                                <td>{{ user.address if user.address else 'Chưa cập nhật' }}</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Ngày đăng ký:</strong></td>
+                                <td>{{ user.date_registered.strftime('%d/%m/%Y %H:%M') }}</td>
+                            </tr>
+                        </table>
+                        <a href="{{ url_for('auth.edit_profile') }}" class="btn btn-pink">Chỉnh sửa hồ sơ</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-4">
+            <div class="card-header">
+                <h4>Đơn hàng gần đây</h4>
+            </div>
+            <div class="card-body">
+                {% if user.orders %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Mã đơn</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in user.orders[:5] %}
+                                <tr>
+                                    <td>#{{ order.id }}</td>
+                                    <td>{{ order.order_date.strftime('%d/%m/%Y') }}</td>
+                                    <td>{{ "{:,}".format((order.total_amount) | int) }}₫</td>
+                                    <td>
+                                        {% if order.status == 'pending' %}
+                                            <span class="badge bg-warning text-dark">Chờ xử lý</span>
+                                        {% elif order.status == 'confirmed' %}
+                                            <span class="badge bg-primary">Đã xác nhận</span>
+                                        {% elif order.status == 'shipped' %}
+                                            <span class="badge bg-info">Đang giao</span>
+                                        {% elif order.status == 'delivered' %}
+                                            <span class="badge bg-success">Đã giao</span>
+                                        {% elif order.status == 'cancelled' %}
+                                            <span class="badge bg-secondary">Đã hủy</span>
+                                        {% endif %}
+                                    </td>
+                                    <td><a href="{{ url_for('orders.order_detail', id=order.id) }}" class="btn btn-sm" style="border: 1px solid #E74C9C; color: #E74C9C;">Xem</a></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if user.orders|length > 5 %}
+                        <a href="{{ url_for('orders.list_orders') }}" class="btn" style="border: 1px solid #E74C9C; color: #E74C9C;">Xem tất cả đơn hàng</a>
+                    {% endif %}
+                {% else %}
+                    <p>Bạn chưa có đơn hàng nào.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
