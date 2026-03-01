@@ -37,6 +37,28 @@ def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
+def validate_image_dimensions(file_stream):
+    """Validate image dimensions to ensure minimum size"""
+    try:
+        from PIL import Image
+        img = Image.open(file_stream)
+        width, height = img.size
+        
+        # Minimum dimensions: 100x100 pixels
+        min_width, min_height = 100, 100
+        
+        if width < min_width or height < min_height:
+            return False, f"Kích thước hình ảnh quá nhỏ. Tối thiểu: {min_width}x{min_height}px, Hiện tại: {width}x{height}px"
+        
+        # Maximum dimensions: 5000x5000 pixels (to prevent oversized images)
+        max_width, max_height = 5000, 5000
+        if width > max_width or height > max_height:
+            return False, f"Kích thước hình ảnh quá lớn. Tối đa: {max_width}x{max_height}px, Hiện tại: {width}x{height}px"
+        
+        return True, "OK"
+    except Exception as e:
+        return False, f"Lỗi khi kiểm tra kích thước hình ảnh: {str(e)}"
+
 @bp.route('/products')
 def list_products():
     page = request.args.get('page', 1, type=int)
@@ -177,6 +199,9 @@ def create_product():
         category_id = request.form.get('category_id')
         discount_percent = request.form.get('discount_percent', 0)
         sku = request.form.get('sku', '').strip()
+        # Handle empty SKU - set to None to avoid unique constraint violation
+        if not sku:
+            sku = None
         weight = request.form.get('weight')
         dimensions = request.form.get('dimensions', '').strip()
         seo_description = request.form.get('seo_description', '').strip()
@@ -224,7 +249,7 @@ def create_product():
         except ValueError:
             errors.append('Phần trăm giảm giá không hợp lệ')
         
-        if sku:
+        if sku:  # Only validate if SKU is provided
             if Product.query.filter_by(sku=sku).first():
                 errors.append('SKU đã tồn tại')
             elif len(sku) > 50:
@@ -252,6 +277,14 @@ def create_product():
                     file.seek(0)
                     if file_length > 5 * 1024 * 1024:  # 5MB
                         errors.append('Kích thước file không được vượt quá 5MB')
+                    else:
+                        # Validate image dimensions
+                        is_valid, msg = validate_image_dimensions(file.stream)
+                        if not is_valid:
+                            errors.append(msg)
+                        else:
+                            # Reset file pointer after reading dimensions
+                            file.seek(0)
         
         # If validation fails, return errors
         if errors:
@@ -270,7 +303,7 @@ def create_product():
             filename = f"{name_part}_{timestamp}{ext}"
             
             # Save file
-            upload_path = os.path.join('..', 'app', 'static', 'images', 'uploads')
+            upload_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'app', 'static', 'images', 'uploads')
             os.makedirs(upload_path, exist_ok=True)
             file.save(os.path.join(upload_path, filename))
             image_url = f"static/images/uploads/{filename}"
@@ -645,6 +678,8 @@ def import_products():
     except Exception as e:
         db.session.rollback()
         return jsonify({'error': f'Lỗi hệ thống: {str(e)}'}), 500
+@bp.route('/product/<int:id>/edit', methods=['GET', 'POST'])
+@login_required
 def edit_product(id):
     product = Product.query.get_or_404(id)
     
@@ -662,30 +697,58 @@ def edit_product(id):
         product.category_id = int(request.form.get('category_id'))
         product.discount_percent = float(request.form.get('discount_percent', 0))
         
+        # Handle SKU
+        sku = request.form.get('sku', '').strip()
+        # Handle empty SKU - set to None to avoid unique constraint violation
+        if not sku:
+            sku = None
+        product.sku = sku
+        
         # Handle image upload
         if 'image' in request.files:
             file = request.files['image']
-            if file and file.filename != '' and allowed_file(file.filename):
-                filename = secure_filename(file.filename)
-                # Add timestamp to avoid filename conflicts
-                import time
-                timestamp = str(int(time.time()))
-                name_part, ext = os.path.splitext(filename)
-                filename = f"{name_part}_{timestamp}{ext}"
-                
-                # Save file
-                upload_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'app', 'static', 'images', 'uploads')
-                os.makedirs(upload_path, exist_ok=True)
-                file.save(os.path.join(upload_path, filename))
-                
-                # Remove old image if exists
-                if product.image_url and os.path.exists(os.path.join(os.path.dirname(os.path.dirname(__file__)), product.image_url)):
-                    try:
-                        os.remove(os.path.join(os.path.dirname(os.path.dirname(__file__)), product.image_url))
-                    except:
-                        pass
-                
-                product.image_url = f"static/images/uploads/{filename}"
+            if file and file.filename != '':
+                if not allowed_file(file.filename):
+                    flash('Định dạng file không được hỗ trợ. Chỉ chấp nhận PNG, JPG, JPEG, GIF', 'error')
+                    return render_template('products/edit.html', product=product, categories=categories)
+                else:
+                    # Check file size (max 5MB)
+                    file.seek(0, os.SEEK_END)
+                    file_length = file.tell()
+                    file.seek(0)
+                    if file_length > 5 * 1024 * 1024:  # 5MB
+                        flash('Kích thước file không được vượt quá 5MB', 'error')
+                        return render_template('products/edit.html', product=product, categories=categories)
+                    else:
+                        # Validate image dimensions
+                        is_valid, msg = validate_image_dimensions(file.stream)
+                        if not is_valid:
+                            flash(msg, 'error')
+                            return render_template('products/edit.html', product=product, categories=categories)
+                        else:
+                            # Reset file pointer after reading dimensions
+                            file.seek(0)
+                            
+                        filename = secure_filename(file.filename)
+                        # Add timestamp to avoid filename conflicts
+                        import time
+                        timestamp = str(int(time.time()))
+                        name_part, ext = os.path.splitext(filename)
+                        filename = f"{name_part}_{timestamp}{ext}"
+                        
+                        # Save file
+                        upload_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'app', 'static', 'images', 'uploads')
+                        os.makedirs(upload_path, exist_ok=True)
+                        file.save(os.path.join(upload_path, filename))
+                        
+                        # Remove old image if exists
+                        if product.image_url and os.path.exists(os.path.join(os.path.dirname(os.path.dirname(__file__)), product.image_url)):
+                            try:
+                                os.remove(os.path.join(os.path.dirname(os.path.dirname(__file__)), product.image_url))
+                            except:
+                                pass
+                        
+                        product.image_url = f"static/images/uploads/{filename}"
         
         db.session.commit()
         
@@ -822,6 +885,14 @@ def create_category():
                     file.seek(0)
                     if file_length > 5 * 1024 * 1024:  # 5MB
                         errors.append('Kích thước file không được vượt quá 5MB')
+                    else:
+                        # Validate image dimensions
+                        is_valid, msg = validate_image_dimensions(file.stream)
+                        if not is_valid:
+                            errors.append(msg)
+                        else:
+                            # Reset file pointer after reading dimensions
+                            file.seek(0)
         
         # If validation fails, return errors
         if errors:
@@ -976,6 +1047,14 @@ def edit_category(id):
                     file.seek(0)
                     if file_length > 5 * 1024 * 1024:  # 5MB
                         errors.append('Kích thước file không được vượt quá 5MB')
+                    else:
+                        # Validate image dimensions
+                        is_valid, msg = validate_image_dimensions(file.stream)
+                        if not is_valid:
+                            errors.append(msg)
+                        else:
+                            # Reset file pointer after reading dimensions
+                            file.seek(0)
         
         # If validation fails, return errors
         if errors:

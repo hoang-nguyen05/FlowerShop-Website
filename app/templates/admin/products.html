@@ -83,10 +83,12 @@
                            class="btn btn-outline-warning btn-sm">
                             Sửa
                         </a>
-                        <a href="{{ url_for('products.toggle_availability', id=product.id) }}" 
-                           class="btn btn-outline-{% if product.is_active %}danger{% else %}pink{% endif %} btn-sm">
-                            {% if product.is_active %}Ẩn{% else %}Hiện{% endif %}
-                        </a>
+                        <form method="POST" action="{{ url_for('admin.toggle_product_active', product_id=product.id) }}" class="d-inline">
+                            <button type="submit" 
+                               class="btn btn-outline-{% if product.is_active %}danger{% else %}pink{% endif %} btn-sm">
+                                {% if product.is_active %}Ẩn{% else %}Hiện{% endif %}
+                            </button>
+                        </form>
                         <a href="{{ url_for('products.delete_product', id=product.id) }}" 
                            class="btn btn-outline-danger btn-sm"
                            onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')">Xóa</a>

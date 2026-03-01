@@ -29,6 +29,7 @@
                 <th>Hình ảnh</th>
                 <th>Mô tả</th>
                 <th>Số sản phẩm</th>
+                <th>Trạng thái</th>
                 <th>Thao tác</th>
             </tr>
         </thead>
@@ -54,6 +55,13 @@
                 <td>{{ category.description[:50] }}{% if category.description|length > 50 %}...{% endif %}</td>
                 <td>{{ category.products|length }}</td>
                 <td>
+                    {% if category.is_active %}
+                        <span class="badge" style="background-color: #E74C9C;">Kích hoạt</span>
+                    {% else %}
+                        <span class="badge bg-danger">Vô hiệu</span>
+                    {% endif %}
+                </td>
+                <td>
                     <div class="btn-group" role="group">
                         <a href="{{ url_for('products.category_detail', id=category.id) }}" 
                            class="btn btn-outline-primary btn-sm">
@@ -63,6 +71,12 @@
                            class="btn btn-outline-warning btn-sm">
                             Sửa
                         </a>
+                        <form method="POST" action="{{ url_for('admin.toggle_category_active', category_id=category.id) }}" class="d-inline">
+                            <button type="submit" 
+                               class="btn btn-outline-{% if category.is_active %}danger{% else %}success{% endif %} btn-sm">
+                                {% if category.is_active %}Ẩn{% else %}Hiện{% endif %}
+                            </button>
+                        </form>
                         <a href="{{ url_for('products.delete_category', id=category.id) }}" 
                            class="btn btn-outline-danger btn-sm"
                            onclick="return confirm('Bạn có chắc chắn muốn xóa danh mục này? Dữ liệu sản phẩm trong danh mục cũng sẽ bị xóa!')">Xóa</a>

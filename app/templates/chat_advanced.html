@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+
+{% block title %}Trợ lý AI Thông Minh - Cửa Hàng Hoa Tươi{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0"><i class="fas fa-robot"></i> Trợ lý AI Hoa Trợ Lý</h4>
+                        <small class="opacity-75">Tư vấn thông minh & cá nhân hóa</small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button class="btn btn-sm btn-light" id="clear-chat" title="Xóa lịch sử">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <button class="btn btn-sm btn-light" id="toggle-sidebar" title="Ẩn/Hiện gợi ý">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="card-body p-0">
+                    <div class="d-flex" style="min-height: 500px;">
+                        <!-- Chat Messages Area -->
+                        <div class="col-md-9 p-3" id="chat-container">
+                            <div id="chat-messages" class="mb-3" style="height: 380px; overflow-y: auto; border: 1px solid #ddd; padding: 15px; border-radius: 5px; background-color: #f8f9fa;">
+                                <div class="alert alert-info">
+                                    <div class="d-flex">
+                                        <div class="flex-shrink-0">
+                                            <i class="fas fa-robot fa-2x text-primary"></i>
+                                        </div>
+                                        <div class="flex-grow-1 ms-3">
+                                            <strong>🤖 Xin chào! Mình là Hoa Trợ Lý</strong>
+                                            <p class="mb-0">Mình có thể giúp bạn:</p>
+                                            <ul class="mb-0 mt-2 small">
+                                                <li>Tư vấn chọn hoa theo dịp (sinh nhật, 8/3, Valentine, khai trương...)</li>
+                                                <li>Gợi ý theo ngân sách và màu sắc yêu thích</li>
+                                                <li>Cung cấp thông tin giá cả, tồn kho real-time</li>
+                                                <li>Hỗ trợ đặt hàng và thông tin giao hàng</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Typing Indicator -->
+                            <div id="typing-indicator" class="mb-3" style="display: none;">
+                                <div class="text-start">
+                                    <div class="d-inline-block bg-light p-2 rounded">
+                                        <strong>🤖 Hoa Trợ Lý:</strong> 
+                                        <span class="typing-text">Đang gõ...</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Quick Action Buttons -->
+                            <div class="mb-3">
+                                <div class="btn-group flex-wrap" role="group">
+                                    <button class="btn btn-outline-primary btn-sm quick-action" data-message="Hoa sinh nhật giá dưới 300k">
+                                        <i class="fas fa-birthday-cake"></i> Sinh nhật
+                                    </button>
+                                    <button class="btn btn-outline-success btn-sm quick-action" data-message="Hoa Valentine">
+                                        <i class="fas fa-heart"></i> Valentine
+                                    </button>
+                                    <button class="btn btn-outline-info btn-sm quick-action" data-message="Hoa 8/3">
+                                        <i class="fas fa-venus"></i> 8/3
+                                    </button>
+                                    <button class="btn btn-outline-warning btn-sm quick-action" data-message="Hoa khai trương">
+                                        <i class="fas fa-briefcase"></i> Khai trương
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-sm quick-action" data-message="Hoa cưới">
+                                        <i class="fas fa-ring"></i> Cưới hỏi
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Message Input -->
+                            <div class="input-group">
+                                <input type="text" id="user-input" class="form-control" placeholder="Nhập câu hỏi của bạn...">
+                                <button class="btn btn-primary" type="button" id="send-btn">
+                                    <i class="fas fa-paper-plane"></i> Gửi
+                                </button>
+                            </div>
+                            <div class="mt-2">
+                                <small class="text-muted">
+                                    Ví dụ: "Hoa sinh nhật giá dưới 300k", "Giờ mở cửa", "Có hoa hồng không?", "Hoa tặng ny giá rẻ"
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <!-- Sidebar with Suggestions -->
+                        <div class="col-md-3 border-start p-3" id="suggestion-sidebar">
+                            <h6 class="mb-3"><i class="fas fa-lightbulb"></i> Gợi ý nhanh</h6>
+                            
+                            <!-- Budget Filters -->
+                            <div class="mb-4">
+                                <h6 class="text-muted small">Theo ngân sách</h6>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-secondary btn-sm suggestion-btn" data-message="Hoa giá dưới 200k">
+                                        Dưới 200k
+                                    </button>
+                                    <button class="btn btn-outline-secondary btn-sm suggestion-btn" data-message="Hoa giá 200k-500k">
+                                        200k - 500k
+                                    </button>
+                                    <button class="btn btn-outline-secondary btn-sm suggestion-btn" data-message="Hoa giá trên 500k">
+                                        Trên 500k
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Color Filters -->
+                            <div class="mb-4">
+                                <h6 class="text-muted small">Theo màu sắc</h6>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-danger btn-sm suggestion-btn" data-message="Hoa màu đỏ">
+                                        <i class="fas fa-circle me-1"></i> Đỏ
+                                    </button>
+                                    <button class="btn btn-outline-pink btn-sm suggestion-btn" data-message="Hoa màu hồng">
+                                        <i class="fas fa-circle me-1"></i> Hồng
+                                    </button>
+                                    <button class="btn btn-outline-warning btn-sm suggestion-btn" data-message="Hoa màu vàng">
+                                        <i class="fas fa-circle me-1"></i> Vàng
+                                    </button>
+                                    <button class="btn btn-outline-purple btn-sm suggestion-btn" data-message="Hoa màu tím">
+                                        <i class="fas fa-circle me-1"></i> Tím
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Popular Questions -->
+                            <div class="mb-4">
+                                <h6 class="text-muted small">Câu hỏi thường gặp</h6>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-info btn-sm suggestion-btn" data-message="Giờ mở cửa cửa hàng?">
+                                        Giờ mở cửa
+                                    </button>
+                                    <button class="btn btn-outline-info btn-sm suggestion-btn" data-message="Phí ship bao nhiêu?">
+                                        Phí vận chuyển
+                                    </button>
+                                    <button class="btn btn-outline-info btn-sm suggestion-btn" data-message="Có giao hàng nhanh không?">
+                                        Giao hàng nhanh
+                                    </button>
+                                    <button class="btn btn-outline-info btn-sm suggestion-btn" data-message="Đổi trả như thế nào?">
+                                        Chính sách đổi trả
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- Escalation Info -->
+                            <div class="alert alert-warning small">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>Cần hỗ trợ trực tiếp?</strong>
+                                <p class="mb-0 mt-1 small">Nhân viên sẽ phản hồi trong 30 phút làm việc.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Status Bar -->
+                <div class="card-footer bg-light small">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="badge bg-success" id="status-indicator">Trực tuyến</span>
+                            <span class="ms-2 text-muted" id="response-time">Phản hồi tức thì</span>
+                        </div>
+                        <div class="text-muted">
+                            <i class="fas fa-shield-alt me-1"></i> Bảo mật tuyệt đối
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const chatMessages = document.getElementById('chat-messages');
+    const userInput = document.getElementById('user-input');
+    const sendBtn = document.getElementById('send-btn');
+    const clearBtn = document.getElementById('clear-chat');
+    const toggleSidebar = document.getElementById('toggle-sidebar');
+    const typingIndicator = document.getElementById('typing-indicator');
+    const suggestionSidebar = document.getElementById('suggestion-sidebar');
+    
+    // Quick action buttons
+    document.querySelectorAll('.quick-action, .suggestion-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const message = this.getAttribute('data-message');
+            userInput.value = message;
+            sendMessage();
+        });
+    });
+    
+    // Toggle sidebar
+    toggleSidebar.addEventListener('click', function() {
+        suggestionSidebar.classList.toggle('d-none');
+        if (suggestionSidebar.classList.contains('d-none')) {
+            document.getElementById('chat-container').className = 'col-12 p-3';
+        } else {
+            document.getElementById('chat-container').className = 'col-md-9 p-3';
+        }
+    });
+    
+    // Clear chat history
+    clearBtn.addEventListener('click', function() {
+        if (confirm('Bạn có muốn xóa lịch sử trò chuyện?')) {
+            fetch('/api/chat/clear', {method: 'POST'})
+                .then(() => {
+                    chatMessages.innerHTML = `
+                        <div class="alert alert-info">
+                            <strong>🤖 Xin chào! Mình là Hoa Trợ Lý</strong>
+                            <p>Trò chuyện đã được làm mới. Mình sẵn sàng hỗ trợ bạn!</p>
+                        </div>
+                    `;
+                });
+        }
+    });
+    
+    // Send message on Enter
+    userInput.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            sendMessage();
+        }
+    });
+    
+    // Send message on button click
+    sendBtn.addEventListener('click', sendMessage);
+    
+    function sendMessage() {
+        const message = userInput.value.trim();
+        if (!message) return;
+        
+        // Show user message
+        addMessage(message, 'user');
+        userInput.value = '';
+        
+        // Show typing indicator
+        showTypingIndicator();
+        
+        // Send to API
+        fetch('/api/chat', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({message: message})
+        })
+        .then(response => response.json())
+        .then(data => {
+            hideTypingIndicator();
+            addMessage(data.message, 'bot', data.escalated, data.escalation_reason);
+            
+            // Update status based on response
+            updateStatus(data.escalated);
+        })
+        .catch(error => {
+            hideTypingIndicator();
+            console.error('Error:', error);
+            addMessage('Xin lỗi, có lỗi xảy ra. Vui lòng thử lại sau.', 'bot error');
+            updateStatus(false, 'error');
+        });
+    }
+    
+    function addMessage(text, sender, escalated = false, escalationReason = '') {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `message ${sender} mb-3`;
+        
+        let content = '';
+        let icon = '';
+        
+        if (sender === 'user') {
+            icon = '<i class="fas fa-user me-2"></i>';
+            content = `
+                <div class="text-end">
+                    <div class="d-inline-block bg-primary text-white p-3 rounded" style="max-width: 80%;">
+                        <strong>${icon}Bạn:</strong> ${text}
+                    </div>
+                </div>
+            `;
+        } else if (sender === 'bot') {
+            icon = '<i class="fas fa-robot me-2"></i>';
+            let escalationBadge = '';
+            if (escalated) {
+                escalationBadge = `<span class="badge bg-warning ms-2">Đã chuyển nhân viên</span>`;
+            }
+            
+            content = `
+                <div class="text-start">
+                    <div class="d-inline-block bg-light p-3 rounded" style="max-width: 80%;">
+                        <strong>${icon}Hoa Trợ Lý:</strong> ${text}
+                        ${escalationBadge}
+                        ${escalationReason ? `<div class="small text-muted mt-1"><i class="fas fa-info-circle me-1"></i>${escalationReason}</div>` : ''}
+                    </div>
+                </div>
+            `;
+        } else {
+            icon = '<i class="fas fa-exclamation-triangle me-2"></i>';
+            content = `
+                <div class="text-start">
+                    <div class="d-inline-block bg-danger text-white p-3 rounded" style="max-width: 80%;">
+                        <strong>${icon}Lỗi:</strong> ${text}
+                    </div>
+                </div>
+            `;
+        }
+        
+        messageDiv.innerHTML = content;
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    function showTypingIndicator() {
+        typingIndicator.style.display = 'block';
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+    
+    function hideTypingIndicator() {
+        typingIndicator.style.display = 'none';
+    }
+    
+    function updateStatus(escalated, status = 'online') {
+        const statusIndicator = document.getElementById('status-indicator');
+        const responseTime = document.getElementById('response-time');
+        
+        if (escalated) {
+            statusIndicator.className = 'badge bg-warning';
+            statusIndicator.textContent = 'Chuyển nhân viên';
+            responseTime.textContent = 'Phản hồi trong 30 phút';
+        } else if (status === 'error') {
+            statusIndicator.className = 'badge bg-danger';
+            statusIndicator.textContent = 'Lỗi kết nối';
+            responseTime.textContent = 'Vui lòng thử lại';
+        } else {
+            statusIndicator.className = 'badge bg-success';
+            statusIndicator.textContent = 'Trực tuyến';
+            responseTime.textContent = 'Phản hồi tức thì';
+        }
+    }
+    
+    // Auto-focus input
+    userInput.focus();
+    
+    // Add smooth scrolling for mobile
+    if (window.innerWidth < 768) {
+        chatMessages.style.height = '300px';
+    }
+});
+</script>
+
+<style>
+.message {
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.btn-pink {
+    color: #d63384;
+    border-color: #d63384;
+}
+
+.btn-pink:hover {
+    background-color: #d63384;
+    border-color: #d63384;
+}
+
+.btn-purple {
+    color: #6f42c1;
+    border-color: #6f42c1;
+}
+
+.btn-purple:hover {
+    background-color: #6f42c1;
+    border-color: #6f42c1;
+}
+
+#chat-messages {
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+}
+
+.typing-text {
+    display: inline-block;
+    width: 30px;
+    text-align: left;
+    animation: typing 1.5s infinite;
+}
+
+@keyframes typing {
+    0% { content: "."; }
+    33% { content: ".."; }
+    66% { content: "..."; }
+}
+</style>
+{% endblock %}

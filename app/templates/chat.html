@@ -9,16 +9,26 @@
             <div class="card">
                 <div class="card-header bg-primary text-white">
                     <h4 class="mb-0"><i class="fas fa-robot"></i> Trợ lý AI Tư Vấn Hoa</h4>
+                    <small class="opacity-75">Hỗ trợ 24/7 - Phản hồi tức thì</small>
                 </div>
                 <div class="card-body">
                     <div id="chat-messages" class="mb-3" style="height: 400px; overflow-y: auto; border: 1px solid #ddd; padding: 15px; border-radius: 5px;">
                         <div class="alert alert-info">
-                            <strong>🤖 Xin chào!</strong> Tôi là trợ lý AI của cửa hàng. Tôi có thể giúp bạn:
-                            <ul class="mb-0 mt-2">
-                                <li>Tư vấn chọn hoa theo dịp (sinh nhật, khai trương, cưới...)</li>
-                                <li>Giới thiệu sản phẩm và giá cả</li>
-                                <li>Hỗ trợ thông tin về dịch vụ</li>
-                            </ul>
+                            <div class="d-flex">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-robot fa-2x text-primary"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3">
+                                    <strong>🤖 Xin chào!</strong>
+                                    <p class="mb-0">Tôi là trợ lý AI của cửa hàng. Tôi có thể giúp bạn:</p>
+                                    <ul class="mb-0 mt-2">
+                                        <li>Tư vấn chọn hoa theo dịp (sinh nhật, khai trương, cưới...)</li>
+                                        <li>Giới thiệu sản phẩm và giá cả</li>
+                                        <li>Hỗ trợ thông tin về dịch vụ</li>
+                                        <li>Tìm hoa theo màu sắc và ngân sách</li>
+                                    </ul>
+                                </div>
+                            </div>
                         </div>
                     </div>
                     
@@ -28,10 +38,32 @@
                             <i class="fas fa-paper-plane"></i> Gửi
                         </button>
                     </div>
+                    <div class="mt-3">
+                        <div class="btn-group flex-wrap" role="group">
+                            <button class="btn btn-outline-primary btn-sm quick-question" data-message="Hoa sinh nhật giá dưới 300k">
+                                <i class="fas fa-birthday-cake"></i> Sinh nhật
+                            </button>
+                            <button class="btn btn-outline-success btn-sm quick-question" data-message="Hoa màu đỏ">
+                                <i class="fas fa-heart"></i> Hoa đỏ
+                            </button>
+                            <button class="btn btn-outline-warning btn-sm quick-question" data-message="Giờ mở cửa cửa hàng?">
+                                <i class="fas fa-clock"></i> Giờ mở cửa
+                            </button>
+                            <button class="btn btn-outline-info btn-sm quick-question" data-message="Phí ship bao nhiêu?">
+                                <i class="fas fa-truck"></i> Vận chuyển
+                            </button>
+                        </div>
+                    </div>
                     <div class="mt-2">
                         <small class="text-muted">
-                            Ví dụ: "Hoa sinh nhật giá dưới 300k", "Giờ mở cửa", "Có hoa hồng không?"
+                            Ví dụ: "Hoa sinh nhật giá dưới 300k", "Giờ mở cửa", "Có hoa hồng không?", "Hoa tặng ny giá rẻ"
                         </small>
+                    </div>
+                </div>
+                <div class="card-footer bg-light small">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-success"><i class="fas fa-circle me-1"></i>Trực tuyến</span>
+                        <span class="text-muted">Phản hồi tức thì</span>
                     </div>
                 </div>
             </div>
@@ -46,6 +78,15 @@ document.addEventListener('DOMContentLoaded', function() {
     const chatMessages = document.getElementById('chat-messages');
     const userInput = document.getElementById('user-input');
     const sendBtn = document.getElementById('send-btn');
+    
+    // Quick question buttons
+    document.querySelectorAll('.quick-question').forEach(button => {
+        button.addEventListener('click', function() {
+            const message = this.getAttribute('data-message');
+            userInput.value = message;
+            sendMessage();
+        });
+    });
     
     // Gửi tin nhắn khi nhấn Enter
     userInput.addEventListener('keypress', function(e) {
@@ -90,24 +131,24 @@ document.addEventListener('DOMContentLoaded', function() {
         if (sender === 'user') {
             messageDiv.innerHTML = `
                 <div class="text-end">
-                    <div class="d-inline-block bg-primary text-white p-2 rounded" style="max-width: 80%;">
-                        <strong>Bạn:</strong> ${text}
+                    <div class="d-inline-block bg-primary text-white p-3 rounded" style="max-width: 80%;">
+                        <strong><i class="fas fa-user me-2"></i>Bạn:</strong> ${text}
                     </div>
                 </div>
             `;
         } else if (sender === 'bot') {
             messageDiv.innerHTML = `
                 <div class="text-start">
-                    <div class="d-inline-block bg-light p-2 rounded" style="max-width: 80%;">
-                        <strong>🤖 Trợ lý:</strong> ${text}
+                    <div class="d-inline-block bg-light p-3 rounded" style="max-width: 80%;">
+                        <strong><i class="fas fa-robot me-2"></i>Trợ lý:</strong> ${text}
                     </div>
                 </div>
             `;
         } else {
             messageDiv.innerHTML = `
                 <div class="text-start">
-                    <div class="d-inline-block bg-danger text-white p-2 rounded" style="max-width: 80%;">
-                        <strong>❌ Lỗi:</strong> ${text}
+                    <div class="d-inline-block bg-danger text-white p-3 rounded" style="max-width: 80%;">
+                        <strong><i class="fas fa-exclamation-triangle me-2"></i>Lỗi:</strong> ${text}
                     </div>
                 </div>
             `;
@@ -116,6 +157,9 @@ document.addEventListener('DOMContentLoaded', function() {
         chatMessages.appendChild(messageDiv);
         chatMessages.scrollTop = chatMessages.scrollHeight;
     }
+    
+    // Auto-focus input
+    userInput.focus();
 });
 </script>
 {% endblock %}

@@ -102,6 +102,62 @@ def orders():
     
     return render_template('admin/orders.html', orders=orders)
 
+
+@bp.route('/admin/order/<int:order_id>/update-status', methods=['POST'])
+@login_required
+def update_order_status(order_id):
+    if not current_user.is_admin:
+        flash('Bạn không có quyền thực hiện hành động này!', 'error')
+        return redirect(url_for('main.index'))
+    
+    order = Order.query.get_or_404(order_id)
+    new_status = request.form.get('status')
+    
+    valid_statuses = ['pending', 'confirmed', 'shipped', 'delivered', 'cancelled']
+    if new_status not in valid_statuses:
+        flash('Trạng thái không hợp lệ!', 'error')
+        return redirect(url_for('admin.orders'))
+    
+    # Update status and related fields
+    old_status = order.status
+    order.status = new_status
+    
+    # Set appropriate date fields based on status
+    if new_status == 'shipped' and old_status != 'shipped':
+        order.shipped_date = datetime.utcnow()
+    elif new_status == 'delivered' and old_status != 'delivered':
+        order.delivered_date = datetime.utcnow()
+    elif new_status == 'cancelled' and old_status != 'cancelled':
+        order.cancelled_date = datetime.utcnow()
+    
+    db.session.commit()
+    
+    flash(f'Trạng thái đơn hàng #{order_id} đã được cập nhật thành {new_status}!', 'success')
+    return redirect(url_for('admin.orders'))
+
+
+@bp.route('/admin/order/<int:order_id>/update-payment-status', methods=['POST'])
+@login_required
+def update_payment_status(order_id):
+    if not current_user.is_admin:
+        flash('Bạn không có quyền thực hiện hành động này!', 'error')
+        return redirect(url_for('main.index'))
+    
+    order = Order.query.get_or_404(order_id)
+    new_status = request.form.get('payment_status')
+    
+    valid_statuses = ['pending', 'paid', 'refunded', 'failed']
+    if new_status not in valid_statuses:
+        flash('Trạng thái thanh toán không hợp lệ!', 'error')
+        return redirect(url_for('admin.orders'))
+    
+    old_status = order.payment_status
+    order.payment_status = new_status
+    db.session.commit()
+    
+    flash(f'Trạng thái thanh toán đơn hàng #{order_id} đã được cập nhật thành {new_status}!', 'success')
+    return redirect(url_for('admin.orders'))
+
 @bp.route('/admin/products')
 @login_required
 def products():
@@ -114,6 +170,22 @@ def products():
     
     return render_template('admin/products.html', products=products)
 
+
+@bp.route('/admin/product/<int:product_id>/toggle-active', methods=['POST'])
+@login_required
+def toggle_product_active(product_id):
+    if not current_user.is_admin:
+        flash('Bạn không có quyền thực hiện hành động này!', 'error')
+        return redirect(url_for('main.index'))
+    
+    product = Product.query.get_or_404(product_id)
+    product.is_active = not product.is_active
+    db.session.commit()
+    
+    status = "kích hoạt" if product.is_active else "vô hiệu hóa"
+    flash(f'Sản phẩm "{product.name}" đã được {status}!', 'success')
+    return redirect(url_for('admin.products'))
+
 @bp.route('/admin/categories')
 @login_required
 def categories():
@@ -124,6 +196,22 @@ def categories():
     categories = Category.query.all()
     
     return render_template('admin/categories.html', categories=categories)
+
+
+@bp.route('/admin/category/<int:category_id>/toggle-active', methods=['POST'])
+@login_required
+def toggle_category_active(category_id):
+    if not current_user.is_admin:
+        flash('Bạn không có quyền thực hiện hành động này!', 'error')
+        return redirect(url_for('main.index'))
+    
+    category = Category.query.get_or_404(category_id)
+    category.is_active = not category.is_active
+    db.session.commit()
+    
+    status = "kích hoạt" if category.is_active else "vô hiệu hóa"
+    flash(f'Danh mục "{category.name}" đã được {status}!', 'success')
+    return redirect(url_for('admin.categories'))
 
 @bp.route('/admin/reviews')
 @login_required

@@ -220,12 +220,29 @@ Hãy tư vấn nhiệt tình, chỉ trả lời về hoa và sản phẩm của 
 
 def get_simple_response(message, products, categories):
     """Phản hồi đơn giản dựa trên từ khóa"""
-    message = message.lower()
+    message = message.lower().strip()
     
     # Danh sách từ khóa
     flower_keywords = ['hoa hồng', 'hoa ly', 'hoa cúc', 'hoa lan', 'hướng dương']
     price_keywords = ['giá', 'bao nhiêu', 'tiền']
-    occasion_keywords = ['sinh nhật', 'khai trương', 'cưới', 'tình yêu']
+    occasion_keywords = ['sinh nhật', 'khai trương', 'cưới', 'tình yêu', '8/3', 'valentine']
+    color_keywords = ['đỏ', 'hồng', 'trắng', 'vàng', 'tím', 'xanh']
+    
+    # Xử lý theo màu sắc
+    for color in color_keywords:
+        if color in message:
+            color_products = []
+            for product in products:
+                if color in product.name.lower() or color in product.description.lower():
+                    color_products.append(product)
+            
+            if color_products:
+                response = f"Hoa màu {color} có các mẫu sau:\n"
+                for i, product in enumerate(color_products[:5], 1):
+                    response += f"{i}. {product.name} - {product.price:,}₫ (còn {product.stock_quantity} sản phẩm)\n"
+                return response
+            else:
+                return f"Hiện tại chúng tôi chưa có hoa màu {color}. Bạn có thể chọn các màu khác như đỏ, hồng, trắng, vàng."
     
     # Phân tích tin nhắn
     if any(keyword in message for keyword in ['giờ', 'mở cửa', 'đóng cửa', 'thời gian']):
@@ -244,16 +261,35 @@ def get_simple_response(message, products, categories):
                 names = ', '.join([p.name for p in affordable[:3]])
                 return f"Các mẫu hoa dưới 300,000₫ gồm: {names}. Bạn muốn chọn mẫu nào?"
         
+        if any(keyword in message for keyword in ['trên', 'nhiều hơn', 'cao cấp']):
+            expensive = [p for p in products if p.price >= 500000]
+            if expensive:
+                names = ', '.join([f"{p.name} ({p.price:,}₫)" for p in expensive[:3]])
+                return f"Các mẫu hoa cao cấp trên 500,000₫: {names}"
+    
+    # Xử lý theo dịp
     if any(keyword in message for keyword in ['sinh nhật']):
         birthday_flowers = [p for p in products if 'hồng' in p.name.lower() or 'hướng dương' in p.name.lower()]
         if birthday_flowers:
-            names = ', '.join([f"{p.name} ({p.price:,}₫)" for p in birthday_flowers[:2]])
+            names = ', '.join([f"{p.name} ({p.price:,}₫)" for p in birthday_flowers[:3]])
             return f"Dành cho sinh nhật, bạn có thể chọn: {names}. Hoa hồng thể hiện tình yêu, hoa hướng dương mang năng lượng tích cực."
+    
+    if any(keyword in message for keyword in ['8/3', 'phụ nữ']):
+        women_flowers = [p for p in products if 'hồng' in p.name.lower() or 'hướng dương' in p.name.lower()]
+        if women_flowers:
+            names = ', '.join([f"{p.name} ({p.price:,}₫)" for p in women_flowers[:3]])
+            return f"Dành cho ngày 8/3, mình gợi ý: {names}. Hoa hồng và hướng dương thể hiện sự yêu thương và trân trọng."
+    
+    if any(keyword in message for keyword in ['valentine', 'tình nhân']):
+        valentine_flowers = [p for p in products if 'hồng' in p.name.lower()]
+        if valentine_flowers:
+            names = ', '.join([f"{p.name} ({p.price:,}₫)" for p in valentine_flowers[:3]])
+            return f"Dành cho Valentine, hoa hồng đỏ là lựa chọn hoàn hảo: {names}. Thể hiện tình yêu nồng nàn."
     
     # Tìm sản phẩm theo tên
     for product in products:
         if product.name.lower() in message or message in product.name.lower():
-            return f"{product.name} có giá {product.price:,}₫. {product.description[:100]}..."
+            return f"{product.name} có giá {product.price:,}₫. {product.description[:100]}... (còn {product.stock_quantity} sản phẩm)"
     
     # Mặc định
     return "Cảm ơn câu hỏi của bạn! Bạn cần tư vấn về loại hoa nào? Hoặc có thể cho mình biết dịp tặng (sinh nhật, khai trương, v.v.) để mình tư vấn phù hợp hơn nhé!"
