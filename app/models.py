@@ -32,7 +32,7 @@ class User(UserMixin, db.Model):
     created_by = db.Column(db.Integer, db.ForeignKey('user.id'))  # Track who created this user
     
     # Relationships
-    orders = db.relationship('Order', backref='customer', lazy=True)
+    orders = db.relationship('Order', backref='customer', lazy=True, foreign_keys='Order.user_id', overlaps="customer_orders")
     reviews = db.relationship('Review', backref='author', lazy=True)
     
     def set_password(self, password):
@@ -129,6 +129,8 @@ class Order(db.Model):
     # Relationships
     products = db.relationship('Product', secondary=order_items, back_populates='orders')
     items = db.relationship('OrderItem', backref='order_ref', lazy=True, cascade='all, delete-orphan')
+    # Explicit relationship to User (customer)
+    user = db.relationship('User', foreign_keys=[user_id], backref='customer_orders', overlaps="customer,orders")
     
     def __repr__(self):
         return f'<Order {self.id} - {self.status}>'
@@ -174,7 +176,7 @@ class AuditTrail(db.Model):
     ip_address = db.Column(db.String(45))  # Supports IPv6
     
     # Relationship
-    user = db.relationship('User', backref='audit_logs')
+    user = db.relationship('User', foreign_keys=[changed_by], backref='audit_logs')
     
     def __repr__(self):
         return f'<AuditTrail {self.table_name}:{self.record_id} {self.action}>'

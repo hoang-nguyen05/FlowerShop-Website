@@ -6,7 +6,7 @@
 <div class="row">
     <div class="col-md-6">
         {% if product.image_url %}
-            <img src="{{ url_for('static', filename=product.image_url) }}" class="img-fluid rounded" alt="{{ product.name }}">
+            <img src="/{{ product.image_url }}" class="img-fluid rounded" alt="{{ product.name }}">
         {% else %}
             <img src="https://via.placeholder.com/600x400/E8F5E8/4CAF50?text={{ product.name[:20] }}" class="img-fluid rounded" alt="{{ product.name }}">
         {% endif %}
@@ -149,7 +149,7 @@
                 {% for related_product in related_products %}
                 <div class="d-flex mb-3">
                     {% if related_product.image_url %}
-                        <img src="{{ url_for('static', filename=related_product.image_url) }}" class="me-3" alt="{{ related_product.name }}" width="60" height="60" style="object-fit: cover;">
+                        <img src="/{{ related_product.image_url }}" class="me-3" alt="{{ related_product.name }}" width="60" height="60" style="object-fit: cover;">
                     {% else %}
                         <img src="https://via.placeholder.com/60x60/E8F5E8/4CAF50" class="me-3" alt="{{ related_product.name }}" width="60" height="60" style="object-fit: cover;">
                     {% endif %}

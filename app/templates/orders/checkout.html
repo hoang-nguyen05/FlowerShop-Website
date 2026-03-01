@@ -39,7 +39,7 @@
                         <td>
                             <div class="d-flex align-items-center">
                                 {% if item.product.image_url %}
-                                    <img src="{{ url_for('static', filename=item.product.image_url) }}" class="me-2" alt="{{ item.product.name }}" width="40" height="40" style="object-fit: cover;">
+                                    <img src="/{{ item.product.image_url }}" class="me-2" alt="{{ item.product.name }}" width="40" height="40" style="object-fit: cover;">
                                 {% else %}
                                     <img src="https://via.placeholder.com/40x40/E8F5E8/4CAF50" class="me-2" alt="{{ item.product.name }}" width="40" height="40" style="object-fit: cover;">
                                 {% endif %}

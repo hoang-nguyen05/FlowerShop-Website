@@ -29,7 +29,7 @@
         {% if category.image_url %}
         <div class="mt-2">
             <label class="form-label">Hình ảnh hiện tại:</label><br>
-            <img src="{{ url_for('static', filename=category.image_url) }}" 
+            <img src="/{{ category.image_url }}" 
                  alt="{{ category.name }}" 
                  width="120" height="120" 
                  style="object-fit: cover;" 

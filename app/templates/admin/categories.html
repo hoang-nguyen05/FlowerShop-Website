@@ -39,7 +39,7 @@
                 <td>{{ category.name }}</td>
                 <td>
                     {% if category.image_url %}
-                        <img src="{{ url_for('static', filename=category.image_url) }}" 
+                        <img src="/{{ category.image_url }}" 
                              alt="{{ category.name }}" 
                              width="60" height="60" 
                              style="object-fit: cover;" 

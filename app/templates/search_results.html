@@ -34,7 +34,7 @@
     <div class="col-md-3 col-sm-6 mb-4">
         <div class="card h-100 product-card">
             {% if product.image_url %}
-                <img src="{{ url_for('static', filename=product.image_url) }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
+                <img src="/{{ product.image_url }}" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
             {% else %}
                 <img src="https://via.placeholder.com/300x200/E8F5E8/4CAF50?text=Hoa" class="card-img-top" alt="{{ product.name }}" style="height: 200px; object-fit: cover;">
             {% endif %}
