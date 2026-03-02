@@ -89,9 +89,11 @@
                                 {% if product.is_active %}Ẩn{% else %}Hiện{% endif %}
                             </button>
                         </form>
-                        <a href="{{ url_for('products.delete_product', id=product.id) }}" 
-                           class="btn btn-outline-danger btn-sm"
-                           onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')">Xóa</a>
+                        <form method="POST" action="{{ url_for('admin.delete_product', product_id=product.id) }}" class="d-inline">
+                            <button type="submit" 
+                               class="btn btn-outline-danger btn-sm"
+                               onclick="return confirm('Bạn có chắc chắn muốn xóa sản phẩm này?')">Xóa</button>
+                        </form>
                     </div>
                 </td>
             </tr>

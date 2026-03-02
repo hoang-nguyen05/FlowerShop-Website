@@ -757,28 +757,6 @@ def edit_product(id):
     
     return render_template('products/edit.html', product=product, categories=categories)
 
-@bp.route('/product/<int:id>/delete', methods=['POST'])
-@login_required
-def delete_product(id):
-    product = Product.query.get_or_404(id)
-    
-    if not current_user.is_admin:
-        flash('Bạn không có quyền xóa sản phẩm!', 'error')
-        return redirect(url_for('main.index'))
-    
-    # Remove image file if exists
-    if product.image_url and os.path.exists(os.path.join(os.path.dirname(os.path.dirname(__file__)), product.image_url)):
-        try:
-            os.remove(os.path.join(os.path.dirname(os.path.dirname(__file__)), product.image_url))
-        except:
-            pass
-    
-    db.session.delete(product)
-    db.session.commit()
-    
-    flash('Xóa sản phẩm thành công!', 'success')
-    return redirect(url_for('products.list_products'))
-
 @bp.route('/product/<int:id>/toggle-availability', methods=['POST'])
 @login_required
 def toggle_availability(id):

@@ -4,6 +4,7 @@ from .models import User, Product, Order, Category, Review
 from . import db
 from datetime import datetime, timedelta
 import json
+import os
 
 bp = Blueprint('admin', __name__)
 
@@ -252,6 +253,103 @@ def reject_review(review_id):
     
     flash('Đánh giá đã bị từ chối và xóa!', 'success')
     return redirect(url_for('admin.reviews'))
+
+@bp.route('/admin/product/<int:product_id>/delete', methods=['POST'])
+@login_required
+def delete_product(product_id):
+    if not current_user.is_admin:
+        flash('Bạn không có quyền thực hiện hành động này!', 'error')
+        return redirect(url_for('admin.products'))
+    
+    product = Product.query.get_or_404(product_id)
+    
+    # Remove image file if exists
+    if product.image_url and os.path.exists(os.path.join(os.path.dirname(os.path.dirname(__file__)), product.image_url)):
+        try:
+            os.remove(os.path.join(os.path.dirname(os.path.dirname(__file__)), product.image_url))
+        except:
+            pass
+    
+    db.session.delete(product)
+    db.session.commit()
+    
+    flash(f'Sản phẩm "{product.name}" đã được xóa thành công!', 'success')
+    return redirect(url_for('admin.products'))
+
+@bp.route('/admin/user/<int:user_id>/delete', methods=['POST'])
+@login_required
+def delete_user(user_id):
+    if not current_user.is_admin:
+        flash('Bạn không có quyền thực hiện hành động này!', 'error')
+        return redirect(url_for('admin.users'))
+    
+    user = User.query.get_or_404(user_id)
+    
+    if user.id == current_user.id:
+        flash('Bạn không thể xóa tài khoản của chính mình!', 'error')
+        return redirect(url_for('admin.users'))
+    
+    # Don't delete user if they have orders
+    user_orders = Order.query.filter_by(user_id=user.id).count()
+    if user_orders > 0:
+        flash('Không thể xóa người dùng vì họ đã có đơn hàng!', 'error')
+        return redirect(url_for('admin.users'))
+    
+    db.session.delete(user)
+    db.session.commit()
+    
+    flash(f'Người dùng "{user.username}" đã được xóa thành công!', 'success')
+    return redirect(url_for('admin.users'))
+
+@bp.route('/admin/category/<int:category_id>/delete', methods=['POST'])
+@login_required
+def delete_category(category_id):
+    if not current_user.is_admin:
+        flash('Bạn không có quyền thực hiện hành động này!', 'error')
+        return redirect(url_for('admin.categories'))
+    
+    category = Category.query.get_or_404(category_id)
+    
+    # Don't delete category if it has products
+    category_products = Product.query.filter_by(category_id=category.id).count()
+    if category_products > 0:
+        flash('Không thể xóa danh mục vì vẫn còn sản phẩm bên trong!', 'error')
+        return redirect(url_for('admin.categories'))
+    
+    # Remove image file if exists
+    if category.image_url and os.path.exists(os.path.join(os.path.dirname(os.path.dirname(__file__)), category.image_url)):
+        try:
+            os.remove(os.path.join(os.path.dirname(os.path.dirname(__file__)), category.image_url))
+        except:
+            pass
+    
+    db.session.delete(category)
+    db.session.commit()
+    
+    flash(f'Danh mục "{category.name}" đã được xóa thành công!', 'success')
+    return redirect(url_for('admin.categories'))
+
+
+@bp.route('/admin/order/<int:order_id>/delete', methods=['POST'])
+@login_required
+def delete_order(order_id):
+    if not current_user.is_admin:
+        flash('Bạn không có quyền thực hiện hành động này!', 'error')
+        return redirect(url_for('admin.orders'))
+    
+    order = Order.query.get_or_404(order_id)
+    
+    # Don't delete order if it's already been processed
+    if order.status in ['shipped', 'delivered']:
+        flash('Không thể xóa đơn hàng đã được giao!', 'error')
+        return redirect(url_for('admin.orders'))
+    
+    db.session.delete(order)
+    db.session.commit()
+    
+    flash(f'Đơn hàng #{order.id} đã được xóa thành công!', 'success')
+    return redirect(url_for('admin.orders'))
+
 
 @bp.route('/admin/reports')
 @login_required

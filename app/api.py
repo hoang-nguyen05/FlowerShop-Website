@@ -218,6 +218,21 @@ Hãy tư vấn nhiệt tình, chỉ trả lời về hoa và sản phẩm của 
         'user_message': user_message
     })
 
+@bp.route('/api/chat/clear', methods=['POST'])
+def clear_chat_session():
+    """Clear current chat session"""
+    from flask import session
+    # Clear any chat-related session data
+    if 'chat_context' in session:
+        del session['chat_context']
+    if 'chat_session_id' in session:
+        del session['chat_session_id']
+    if 'chat_started_at' in session:
+        del session['chat_started_at']
+    
+    return jsonify({'success': True, 'message': 'Chat session cleared'})
+
+
 def get_simple_response(message, products, categories):
     """Phản hồi đơn giản dựa trên từ khóa"""
     message = message.lower().strip()

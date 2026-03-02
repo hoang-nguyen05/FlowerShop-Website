@@ -96,6 +96,13 @@
                             </select>
                         </form>
                     </div>
+                    <div class="mt-1">
+                        <form method="POST" action="{{ url_for('admin.delete_order', order_id=order.id) }}" class="d-inline">
+                            <button type="submit" 
+                               class="btn btn-outline-danger btn-sm"
+                               onclick="return confirm('Bạn có chắc chắn muốn xóa đơn hàng này?')">Xóa</button>
+                        </form>
+                    </div>
                 </td>
             </tr>
             {% else %}

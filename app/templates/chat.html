@@ -7,9 +7,14 @@
     <div class="row justify-content-center">
         <div class="col-md-8">
             <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h4 class="mb-0"><i class="fas fa-robot"></i> Trợ lý AI Tư Vấn Hoa</h4>
-                    <small class="opacity-75">Hỗ trợ 24/7 - Phản hồi tức thì</small>
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <div>
+                        <h4 class="mb-0"><i class="fas fa-robot"></i> Trợ lý AI Tư Vấn Hoa</h4>
+                        <small class="opacity-75">Hỗ trợ 24/7 - Phản hồi tức thì</small>
+                    </div>
+                    <button class="btn btn-light btn-sm" id="clear-chat" title="Xóa lịch sử trò chuyện">
+                        <i class="fas fa-trash"></i> Xóa
+                    </button>
                 </div>
                 <div class="card-body">
                     <div id="chat-messages" class="mb-3" style="height: 400px; overflow-y: auto; border: 1px solid #ddd; padding: 15px; border-radius: 5px;">
@@ -160,6 +165,50 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Auto-focus input
     userInput.focus();
+    
+    // Clear chat history functionality
+    const clearBtn = document.getElementById('clear-chat');
+    clearBtn.addEventListener('click', function() {
+        if (confirm('Bạn có chắc muốn xóa lịch sử trò chuyện?')) {
+            // Clear chat messages visually
+            chatMessages.innerHTML = `
+                <div class="alert alert-info">
+                    <div class="d-flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-robot fa-2x text-primary"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <strong>🤖 Xin chào!</strong>
+                            <p class="mb-0">Tôi là trợ lý AI của cửa hàng. Tôi có thể giúp bạn:</p>
+                            <ul class="mb-0 mt-2">
+                                <li>Tư vấn chọn hoa theo dịp (sinh nhật, khai trương, cưới...)</li>
+                                <li>Giới thiệu sản phẩm và giá cả</li>
+                                <li>Hỗ trợ thông tin về dịch vụ</li>
+                                <li>Tìm hoa theo màu sắc và ngân sách</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Also clear the server session
+            fetch('/api/chat/clear', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    console.log('Session cleared successfully');
+                }
+            })
+            .catch(error => {
+                console.error('Error clearing session:', error);
+            });
+        }
+    });
 });
 </script>
 {% endblock %}

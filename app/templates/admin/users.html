@@ -63,6 +63,11 @@
                                class="btn btn-outline-{% if user.is_active %}danger{% else %}pink{% endif %} btn-sm">
                                 {% if user.is_active %}Khóa{% else %}Mở khóa{% endif %}
                             </a>
+                            <form method="POST" action="{{ url_for('admin.delete_user', user_id=user.id) }}" class="d-inline">
+                                <button type="submit" 
+                                   class="btn btn-outline-danger btn-sm"
+                                   onclick="return confirm('Bạn có chắc chắn muốn xóa người dùng này?')">Xóa</button>
+                            </form>
                         {% else %}
                             <span class="btn btn-outline-secondary btn-sm disabled">Hiện tại</span>
                         {% endif %}
